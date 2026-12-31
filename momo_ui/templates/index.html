@@ -1,0 +1,551 @@
+<!doctype html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Thanh toán MoMo</title>
+    <style>
+        :root {
+            color-scheme: light;
+            font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            color: #24212a;
+            background: #f8f5f8;
+            font-synthesis: none;
+        }
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            min-width: 320px;
+            min-height: 100vh;
+            margin: 0;
+            display: grid;
+            place-items: center;
+            padding: 28px 16px;
+            background:
+                radial-gradient(ellipse at 50% 0, rgba(208, 0, 117, 0.08), transparent 45%),
+                #f8f5f8;
+        }
+        .card {
+            width: min(100%, 510px);
+            padding: 32px;
+            border: 1px solid #f0e8ef;
+            border-radius: 24px;
+            background: #fff;
+            box-shadow: 0 20px 60px rgba(61, 24, 48, 0.1);
+        }
+        .brand-row {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+        }
+        .brand-mark {
+            width: 40px;
+            height: 40px;
+            display: grid;
+            place-items: center;
+            border-radius: 13px;
+            background: #a50064;
+            color: #fff;
+            font-size: 23px;
+            font-weight: 800;
+        }
+        .brand-name {
+            color: #a50064;
+            font-size: 19px;
+            font-weight: 800;
+            letter-spacing: -0.4px;
+        }
+        .sandbox {
+            margin-left: auto;
+            padding: 6px 9px;
+            border-radius: 20px;
+            background: #fff2f8;
+            color: #9b075f;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.3px;
+        }
+        h1 {
+            margin: 27px 0 7px;
+            font-size: 25px;
+            letter-spacing: -0.7px;
+        }
+        .intro {
+            margin: 0;
+            color: #77717b;
+            font-size: 14px;
+            line-height: 1.55;
+        }
+        .section-label {
+            display: block;
+            margin: 26px 0 12px;
+            font-size: 14px;
+            font-weight: 700;
+        }
+        .presets {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 10px;
+        }
+        .preset {
+            min-height: 48px;
+            padding: 8px 5px;
+            border: 1px solid #e9e4e9;
+            border-radius: 11px;
+            background: #fff;
+            color: #39343c;
+            font: inherit;
+            font-size: 14px;
+            font-weight: 650;
+            cursor: pointer;
+            transition: border-color 150ms ease, background 150ms ease, color 150ms ease;
+        }
+        .preset:hover {
+            border-color: #cb75a8;
+        }
+        .preset[aria-pressed="true"] {
+            border-color: #a50064;
+            background: #fff4fa;
+            color: #a50064;
+            box-shadow: inset 0 0 0 1px #a50064;
+        }
+        .custom-label {
+            display: block;
+            margin: 20px 0 8px;
+            font-size: 13px;
+            font-weight: 650;
+        }
+        .input-wrap {
+            position: relative;
+        }
+        input {
+            width: 100%;
+            height: 49px;
+            padding: 0 60px 0 14px;
+            border: 1px solid #e9e4e9;
+            border-radius: 11px;
+            outline: none;
+            color: #27232a;
+            font: inherit;
+            font-size: 15px;
+        }
+        input:focus {
+            border-color: #a50064;
+            box-shadow: 0 0 0 3px rgba(165, 0, 100, 0.1);
+        }
+        .currency {
+            position: absolute;
+            top: 50%;
+            right: 14px;
+            transform: translateY(-50%);
+            color: #847e87;
+            font-size: 13px;
+            pointer-events: none;
+        }
+        .hint, .validation-error {
+            margin: 7px 0 0;
+            font-size: 12px;
+        }
+        .hint {
+            color: #8b858e;
+        }
+        .validation-error {
+            min-height: 16px;
+            color: #b42318;
+        }
+        .summary {
+            margin: 16px 0 18px;
+            padding: 16px;
+            border-radius: 13px;
+            background: #fff5fa;
+            text-align: center;
+        }
+        .summary-label {
+            color: #746b74;
+            font-size: 12px;
+        }
+        .summary-amount {
+            display: block;
+            margin-top: 3px;
+            color: #a50064;
+            font-size: 27px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+        }
+        .pay-button, .pay-link {
+            width: 100%;
+            min-height: 50px;
+            border: 0;
+            border-radius: 12px;
+            background: #a50064;
+            color: #fff;
+            font: inherit;
+            font-size: 15px;
+            font-weight: 750;
+        }
+        .pay-button {
+            cursor: pointer;
+        }
+        .pay-button:hover:not(:disabled) {
+            background: #8e0056;
+        }
+        .pay-button:disabled {
+            opacity: 0.6;
+            cursor: wait;
+        }
+        .check-status-button {
+            display: none;
+            min-height: 40px;
+            margin-top: 10px;
+            padding: 0 14px;
+            border: 1px solid #dfd7df;
+            border-radius: 10px;
+            background: #fff;
+            color: #49434c;
+            font: inherit;
+            font-size: 13px;
+            font-weight: 650;
+            cursor: pointer;
+        }
+        .check-status-button:disabled {
+            opacity: 0.6;
+            cursor: wait;
+        }
+        .payment-status {
+            display: none;
+            margin-top: 12px;
+            padding: 13px;
+            border-radius: 10px;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+        .payment-status.pending {
+            background: #fff8e6;
+            color: #775500;
+        }
+        .payment-status.paid {
+            background: #eaf8ef;
+            color: #176b35;
+        }
+        .payment-status.failed, .payment-status.error {
+            background: #fff1f0;
+            color: #b42318;
+        }
+        .pay-link {
+            display: none;
+            align-items: center;
+            justify-content: center;
+            margin-top: 10px;
+            text-decoration: none;
+        }
+        .qr-panel {
+            display: none;
+            margin-top: 16px;
+            padding: 18px;
+            border: 1px solid #f0e8ef;
+            border-radius: 14px;
+            text-align: center;
+        }
+        .qr-panel img {
+            display: block;
+            width: min(220px, 100%);
+            aspect-ratio: 1;
+            margin: 0 auto 10px;
+            object-fit: contain;
+        }
+        .qr-title {
+            margin: 0;
+            font-size: 14px;
+            font-weight: 750;
+        }
+        .qr-hint {
+            margin: 6px 0 0;
+            color: #77717b;
+            font-size: 12px;
+            line-height: 1.5;
+        }
+        .result {
+            display: none;
+            margin-top: 14px;
+            padding: 12px;
+            border-radius: 10px;
+            background: #f5f3f5;
+            color: #48424b;
+            font-size: 13px;
+            line-height: 1.5;
+            overflow-wrap: anywhere;
+        }
+        .result.error {
+            background: #fff1f0;
+            color: #b42318;
+        }
+        @media (max-width: 420px) {
+            .card {
+                padding: 24px 19px;
+            }
+            .preset {
+                font-size: 13px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <main class="card">
+        <header class="brand-row">
+            <div class="brand-mark" aria-hidden="true">m</div>
+            <div class="brand-name">MoMo</div>
+            <span class="sandbox">SANDBOX</span>
+        </header>
+
+        <h1>Tạo thanh toán</h1>
+        <p class="intro">Chọn mức thanh toán phù hợp hoặc nhập số tiền bạn muốn.</p>
+
+        <span class="section-label">Chọn số tiền</span>
+        <div class="presets" role="group" aria-label="Mức thanh toán có sẵn">
+            <button class="preset" type="button" data-amount="10000" aria-pressed="true">10.000 đ</button>
+            <button class="preset" type="button" data-amount="20000" aria-pressed="false">20.000 đ</button>
+            <button class="preset" type="button" data-amount="50000" aria-pressed="false">50.000 đ</button>
+            <button class="preset" type="button" data-amount="100000" aria-pressed="false">100.000 đ</button>
+            <button class="preset" type="button" data-amount="200000" aria-pressed="false">200.000 đ</button>
+            <button class="preset" type="button" data-amount="500000" aria-pressed="false">500.000 đ</button>
+        </div>
+
+        <label class="custom-label" for="customAmount">Hoặc nhập số tiền khác</label>
+        <div class="input-wrap">
+            <input id="customAmount" type="number" min="1000" max="50000000" step="1"
+                   inputmode="numeric" placeholder="Nhập số tiền">
+            <span class="currency">VNĐ</span>
+        </div>
+        <p class="hint">Từ 1.000 đến 50.000.000 VNĐ</p>
+        <p id="amountError" class="validation-error" aria-live="polite"></p>
+
+        <div class="summary" aria-live="polite">
+            <span class="summary-label">Số tiền thanh toán</span>
+            <strong id="amountDisplay" class="summary-amount">10.000 VNĐ</strong>
+        </div>
+
+        <button id="createPayment" class="pay-button" type="button">Tạo link thanh toán</button>
+        <section id="qrPanel" class="qr-panel" aria-live="polite" aria-label="Mã QR thanh toán">
+            <img id="paymentQr" alt="Mã QR thanh toán MoMo">
+            <p class="qr-title">Quét mã bằng ứng dụng MoMo</p>
+            <p class="qr-hint">Kiểm tra số tiền và thông tin trước khi xác nhận thanh toán.</p>
+        </section>
+        <a id="payLink" class="pay-link" target="_blank" rel="noopener">Mở trang thanh toán MoMo</a>
+        <div id="result" class="result" role="status" aria-live="polite"></div>
+        <div id="paymentStatus" class="payment-status" role="status" aria-live="polite"></div>
+        <button id="checkPaymentStatus" class="check-status-button" type="button">Kiểm tra trạng thái</button>
+    </main>
+
+    <script>
+        const MIN_AMOUNT = 1000;
+        const MAX_AMOUNT = 50000000;
+        const presets = document.querySelectorAll(".preset");
+        const customAmount = document.getElementById("customAmount");
+        const amountDisplay = document.getElementById("amountDisplay");
+        const amountError = document.getElementById("amountError");
+        const button = document.getElementById("createPayment");
+        const payLink = document.getElementById("payLink");
+        const qrPanel = document.getElementById("qrPanel");
+        const paymentQr = document.getElementById("paymentQr");
+        const result = document.getElementById("result");
+        const paymentStatus = document.getElementById("paymentStatus");
+        const checkStatusButton = document.getElementById("checkPaymentStatus");
+        let selectedAmount = 10000;
+        let activeOrderId = null;
+        let statusTimer = null;
+        let statusDeadline = 0;
+        let statusRequestInFlight = false;
+
+        function formatAmount(amount) {
+            return amount.toLocaleString("vi-VN") + " VNĐ";
+        }
+
+        function isValidAmount(amount) {
+            return Number.isInteger(amount) && amount >= MIN_AMOUNT && amount <= MAX_AMOUNT;
+        }
+
+        function updateAmount(amount) {
+            selectedAmount = amount;
+            amountDisplay.textContent = amount === null ? "—" : formatAmount(amount);
+            button.disabled = !isValidAmount(amount);
+        }
+
+        presets.forEach((preset) => {
+            preset.addEventListener("click", () => {
+                presets.forEach((item) => item.setAttribute("aria-pressed", String(item === preset)));
+                customAmount.value = "";
+                amountError.textContent = "";
+                updateAmount(Number(preset.dataset.amount));
+            });
+        });
+
+        customAmount.addEventListener("input", () => {
+            presets.forEach((item) => item.setAttribute("aria-pressed", "false"));
+            if (customAmount.value === "") {
+                amountError.textContent = "";
+                updateAmount(null);
+                return;
+            }
+
+            const amount = Number(customAmount.value);
+            const valid = isValidAmount(amount);
+            amountError.textContent = valid ? "" : "Vui lòng nhập số nguyên từ 1.000 đến 50.000.000 VNĐ.";
+            updateAmount(valid ? amount : null);
+        });
+
+        button.addEventListener("click", async () => {
+            if (!isValidAmount(selectedAmount)) {
+                return;
+            }
+
+            stopStatusPolling();
+            activeOrderId = null;
+            paymentStatus.style.display = "none";
+            checkStatusButton.style.display = "none";
+            button.disabled = true;
+            button.textContent = "Đang tạo link...";
+            payLink.style.display = "none";
+            qrPanel.style.display = "none";
+            paymentQr.removeAttribute("src");
+            result.style.display = "block";
+            result.className = "result";
+            result.textContent = "Đang gửi yêu cầu đến MoMo...";
+
+            try {
+                const response = await fetch("/api/pay", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ amount: selectedAmount })
+                });
+                const data = await response.json();
+
+                if (data.success && data.payUrl) {
+                    payLink.href = data.payUrl;
+                    payLink.style.display = "flex";
+                    const qrAvailable = isSafeQrSource(data.qrCodeUrl);
+                    if (qrAvailable) {
+                        paymentQr.src = data.qrCodeUrl;
+                        qrPanel.style.display = "block";
+                    }
+                    result.textContent = "Đã tạo yêu cầu thanh toán. Hoàn tất thanh toán trên MoMo để nhận kết quả. Order ID: " +
+                        (data.orderId || "Không có dữ liệu");
+                    if (!qrAvailable) {
+                        result.textContent += " Không nhận được mã QR; bạn có thể mở link thanh toán.";
+                    }
+                    if (typeof data.orderId === "string" && data.orderId.length > 0) {
+                        startStatusPolling(data.orderId);
+                    } else {
+                        paymentStatus.className = "payment-status error";
+                        paymentStatus.textContent = "Không nhận được mã đơn hàng nên chưa thể kiểm tra trạng thái.";
+                        paymentStatus.style.display = "block";
+                    }
+                } else {
+                    result.className = "result error";
+                    result.textContent = data.error || "Không thể tạo thanh toán.";
+                }
+            } catch (error) {
+                result.className = "result error";
+                result.textContent = "Không thể kết nối giao diện: " + error.message;
+            } finally {
+                button.textContent = "Tạo link thanh toán";
+                button.disabled = !isValidAmount(selectedAmount);
+            }
+        });
+
+        checkStatusButton.addEventListener("click", () => {
+            if (activeOrderId) {
+                statusDeadline = Date.now() + 5 * 60 * 1000;
+                checkPaymentStatus(activeOrderId);
+            }
+        });
+
+        function stopStatusPolling() {
+            if (statusTimer !== null) {
+                clearTimeout(statusTimer);
+                statusTimer = null;
+            }
+        }
+
+        function showPaymentStatus(state, message) {
+            paymentStatus.className = "payment-status " + state;
+            paymentStatus.textContent = message;
+            paymentStatus.style.display = "block";
+        }
+
+        function startStatusPolling(orderId) {
+            activeOrderId = orderId;
+            statusDeadline = Date.now() + 5 * 60 * 1000;
+            checkStatusButton.style.display = "inline-block";
+            showPaymentStatus("pending", "Đang chờ MoMo xác nhận thanh toán...");
+            checkPaymentStatus(orderId);
+        }
+
+        async function checkPaymentStatus(orderId) {
+            if (statusRequestInFlight || activeOrderId !== orderId) {
+                return;
+            }
+
+            stopStatusPolling();
+            statusRequestInFlight = true;
+            checkStatusButton.disabled = true;
+            try {
+                const response = await fetch("/api/pay/status", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ orderId: orderId })
+                });
+                const data = await response.json();
+                if (activeOrderId !== orderId) {
+                    return;
+                }
+                if (!response.ok || !data.success) {
+                    throw new Error(data.error || "Không kiểm tra được trạng thái.");
+                }
+
+                if (data.status === "paid" || data.status === "failed") {
+                    showPaymentStatus(data.status, data.message);
+                    activeOrderId = null;
+                    stopStatusPolling();
+                    checkStatusButton.style.display = "none";
+                } else {
+                    showPaymentStatus("pending", data.message || "Đang chờ MoMo xác nhận thanh toán...");
+                }
+            } catch (error) {
+                showPaymentStatus("error", "Chưa kiểm tra được trạng thái. Hệ thống sẽ thử lại.");
+            } finally {
+                statusRequestInFlight = false;
+                checkStatusButton.disabled = false;
+                if (activeOrderId === orderId) {
+                    if (Date.now() < statusDeadline) {
+                        statusTimer = setTimeout(() => checkPaymentStatus(orderId), 10000);
+                    } else {
+                        showPaymentStatus("pending", "Chưa nhận được kết quả. Bạn có thể kiểm tra lại.");
+                    }
+                }
+            }
+        }
+
+        function isSafeQrSource(source) {
+            if (typeof source !== "string") {
+                return false;
+            }
+            if (/^data:image\/(?:png|jpeg);base64,[a-z0-9+/=]+$/i.test(source)) {
+                return true;
+            }
+            try {
+                const url = new URL(source);
+                return url.protocol === "https:" &&
+                    ["test-payment.momo.vn", "payment.momo.vn"].includes(url.hostname);
+            } catch (error) {
+                return false;
+            }
+        }
+
+        paymentQr.addEventListener("error", () => {
+            qrPanel.style.display = "none";
+            result.textContent += " Không tải được mã QR; bạn có thể mở link thanh toán.";
+        });
+    </script>
+</body>
+</html>
